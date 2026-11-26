@@ -1,0 +1,592 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --font: "Inter", sans-serif;
+  --max-w: 480px;
+  --page-px: 20px;
+  --page-pt: 44px;
+  --page-pb: 60px;
+  --card-px: 32px;
+  --card-py: 36px;
+  --card-radius: 28px;
+  --temp-size: 72px;
+  --emoji-size: 72px;
+  --city-size: 26px;
+  --gap: 24px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ── Page shell ─────────────────────────────────────── */
+.page {
+  min-height: 100vh;
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.page-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--page-pt) var(--page-px) var(--page-pb);
+  width: 100%;
+  gap: var(--gap);
+  min-height: 100vh;
+}
+
+/* ── Header ─────────────────────────────────────────── */
+.app-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.app-eyebrow {
+  font-size: 11px;
+  letter-spacing: 4px;
+  font-weight: 600;
+  text-transform: uppercase;
+  transition: color 0.8s;
+}
+
+.app-title {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  transition: color 0.8s;
+}
+
+/* ── Search bar ──────────────────────────────────────── */
+.search-form {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: var(--max-w);
+}
+
+.search-input-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  border-radius: 18px;
+  padding: 0 16px;
+  transition:
+    background 0.8s,
+    border-color 0.8s;
+  min-width: 0;
+}
+
+.weather-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 15px;
+  font-family: var(--font);
+  padding: 15px 0;
+  transition: color 0.8s;
+  min-width: 0;
+}
+
+.weather-input::placeholder {
+  color: var(--placeholder-color, rgba(255, 255, 255, 0.45));
+  transition: color 0.8s;
+}
+
+.weather-input:disabled {
+  cursor: not-allowed;
+}
+
+.search-clear-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0 4px;
+  line-height: 1;
+  transition: color 0.8s;
+  flex-shrink: 0;
+}
+
+.search-submit-btn {
+  padding: 0 22px;
+  height: 52px;
+  border-radius: 18px;
+  border: none;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background 0.8s,
+    opacity 0.2s,
+    box-shadow 0.8s;
+}
+
+.search-locate-btn {
+  padding: 0 16px;
+  height: 52px;
+  border-radius: 18px;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition:
+    background 0.8s,
+    border-color 0.8s,
+    opacity 0.2s;
+}
+
+/* ── Content area ───────────────────────────────────── */
+.content-area {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  flex: 1;
+}
+
+/* ── Weather card ───────────────────────────────────── */
+.weather-card {
+  background: var(--glass-bg);
+  border-radius: var(--card-radius);
+  padding: var(--card-py) var(--card-px);
+  width: 100%;
+  max-width: var(--max-w);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+  transition:
+    background 0.8s,
+    border-color 0.8s,
+    color 0.8s;
+}
+
+.card-city {
+  font-size: var(--city-size);
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 24px;
+  transition: color 0.8s;
+}
+
+.card-country {
+  font-size: 17px;
+  font-weight: 400;
+  margin-left: 8px;
+  transition: color 0.8s;
+}
+
+.card-description {
+  font-size: 14px;
+  margin-top: 4px;
+  text-transform: capitalize;
+  transition: color 0.8s;
+}
+
+.card-temp-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.card-emoji {
+  font-size: var(--emoji-size);
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.card-temp {
+  font-size: var(--temp-size);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -4px;
+  transition: color 0.8s;
+}
+
+.card-temp-unit {
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.card-feels {
+  font-size: 13px;
+  margin-top: 5px;
+  transition: color 0.8s;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.stat-tile {
+  border-radius: 14px;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background 0.8s;
+}
+
+.stat-icon {
+  font-size: 19px;
+  flex-shrink: 0;
+}
+
+.stat-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  transition: color 0.8s;
+}
+
+.stat-value {
+  font-size: 14px;
+  font-weight: 700;
+  margin-top: 2px;
+  transition: color 0.8s;
+}
+
+/* ── Forecast strip ─────────────────────────────────── */
+.forecast-wrap {
+  width: 100%;
+  max-width: var(--max-w);
+}
+
+.forecast-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  padding-left: 2px;
+  transition: color 0.8s;
+}
+
+.forecast-row {
+  display: flex;
+  gap: 10px;
+}
+
+.forecast-day {
+  flex: 1;
+  border-radius: 18px;
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+  transition:
+    background 0.8s,
+    border-color 0.8s;
+  min-width: 0;
+}
+
+.forecast-day-name {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: color 0.8s;
+}
+
+.forecast-emoji {
+  font-size: 22px;
+}
+
+.forecast-high {
+  font-size: 14px;
+  font-weight: 700;
+  transition: color 0.8s;
+}
+
+.forecast-low {
+  font-size: 12px;
+  transition: color 0.8s;
+}
+
+/* ── Welcome screen ─────────────────────────────────── */
+.welcome-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+  padding: 0 var(--page-px);
+}
+
+.welcome-title {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  transition: color 0.8s;
+}
+
+.welcome-sub {
+  font-size: 14px;
+  margin-top: 8px;
+  transition: color 0.8s;
+}
+
+.welcome-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  max-width: 360px;
+}
+
+.city-chip {
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.8s,
+    border-color 0.8s,
+    color 0.8s;
+}
+
+/* ── Error / spinner ────────────────────────────────── */
+.spinner-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-top: 60px;
+  transition: color 0.8s;
+}
+
+.spinner-ring-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.spinner-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid transparent;
+}
+
+.spinner-text {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.error-card {
+  border-radius: 18px;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: var(--max-w);
+  width: 100%;
+}
+
+/* ── Footer ─────────────────────────────────────────── */
+.app-footer {
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  transition: color 0.8s;
+}
+
+/* ════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   ════════════════════════════════════════════════════ */
+
+/* ── Tablet and up (≥ 600px) ─────────────────────── */
+@media (min-width: 600px) {
+  :root {
+    --max-w: 520px;
+    --page-px: 32px;
+  }
+}
+
+/* ── Desktop (≥ 900px) ───────────────────────────── */
+@media (min-width: 900px) {
+  :root {
+    --max-w: 560px;
+    --page-px: 48px;
+    --page-pt: 52px;
+  }
+
+  .app-title {
+    font-size: 30px;
+  }
+}
+
+/* ── Small mobile (≤ 420px) ──────────────────────── */
+@media (max-width: 420px) {
+  :root {
+    --page-px: 14px;
+    --page-pt: 32px;
+    --card-px: 20px;
+    --card-py: 24px;
+    --card-radius: 22px;
+    --temp-size: 56px;
+    --emoji-size: 56px;
+    --city-size: 22px;
+    --gap: 16px;
+  }
+
+  /* Search bar: stack input on top row, buttons on second row */
+  .search-form {
+    flex-wrap: wrap;
+  }
+
+  .search-input-wrap {
+    width: 100%;
+    flex: none;
+    order: 1;
+  }
+
+  .search-submit-btn {
+    flex: 1;
+    order: 2;
+    padding: 0 14px;
+  }
+
+  .search-locate-btn {
+    order: 3;
+    padding: 0 18px;
+  }
+
+  /* Card tweaks */
+  .card-temp-row {
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .card-city {
+    margin-bottom: 16px;
+  }
+
+  .card-temp-unit {
+    font-size: 24px;
+  }
+
+  .card-feels {
+    font-size: 12px;
+  }
+
+  /* Stats: 3 columns on very small screens so tiles aren't too tall */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .stat-tile {
+    padding: 10px 11px;
+    gap: 8px;
+  }
+
+  .stat-icon {
+    font-size: 16px;
+  }
+
+  .stat-value {
+    font-size: 13px;
+  }
+
+  /* Forecast: allow horizontal scroll if 5 cards can't fit */
+  .forecast-row {
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .forecast-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .forecast-day {
+    min-width: 56px;
+    flex-shrink: 0;
+    padding: 12px 6px;
+  }
+
+  .forecast-emoji {
+    font-size: 20px;
+  }
+
+  /* Welcome */
+  .welcome-title {
+    font-size: 22px;
+  }
+
+  .welcome-chips {
+    max-width: 100%;
+  }
+}
+
+/* ── Very small (≤ 320px) ─────────────────────────── */
+@media (max-width: 320px) {
+  :root {
+    --card-px: 16px;
+    --temp-size: 48px;
+    --emoji-size: 48px;
+  }
+
+  .card-temp {
+    letter-spacing: -3px;
+  }
+
+  .app-title {
+    font-size: 22px;
+  }
+}
+
+/* ── Scrollbar ───────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2px;
+}
