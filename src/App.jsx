@@ -21,6 +21,9 @@ const DEFAULT_THEME = {
   statBg: "rgba(255,255,255,0.08)",
 };
 
+// Light mode overlay — blends over the weather gradient
+const LIGHT_OVERLAY = "rgba(255,255,255,0.18)";
+
 export default function App() {
   const {
     weather,
@@ -31,13 +34,33 @@ export default function App() {
     searchByLocation,
     clearWeather,
   } = useWeather();
+
   const [theme, setTheme] = useState(DEFAULT_THEME);
+  const [condition, setCondition] = useState("Clear");
+  const [unit, setUnit] = useState("C"); // "C" | "F"
+  const [lightMode, setLightMode] = useState(false);
 
   useEffect(() => {
-    if (weather) setTheme(getTheme(weather.weather[0].main));
+    if (weather) {
+      const c = weather.weather[0].main;
+      setTheme(getTheme(c));
+      setCondition(c);
+    }
   }, [weather]);
 
-  const tc = theme.textColor;
+  // Adjust theme colours when light mode toggles
+  const activeTheme = lightMode
+    ? {
+        ...theme,
+        textColor: "#1a1a2e",
+        textMuted: "rgba(20,20,50,0.55)",
+        glassBg: "rgba(255,255,255,0.45)",
+        glassBorder: "rgba(255,255,255,0.6)",
+        statBg: "rgba(255,255,255,0.35)",
+      }
+    : theme;
+
+  const tc = activeTheme.textColor;
 
   return (
     <div className="page">
@@ -48,7 +71,29 @@ export default function App() {
         transition={{ duration: 1.4, ease: "easeInOut" }}
       />
 
-      <ParticleBackground color={theme.particleColor} />
+      {/* Light mode frosted overlay */}
+      <AnimatePresence>
+        {lightMode && (
+          <motion.div
+            key="light-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5 }}
+            style={{
+              position: "fixed",
+              inset: 0,
+              background: LIGHT_OVERLAY,
+              backdropFilter: "blur(4px)",
+              WebkitBackdropFilter: "blur(4px)",
+              zIndex: 0,
+              pointerEvents: "none",
+            }}
+          />
+        )}
+      </AnimatePresence>
+
+      <ParticleBackground color={theme.particleColor} condition={condition} />
 
       <div className="page-content">
         {/* Header */}
@@ -58,12 +103,43 @@ export default function App() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         >
-          <span className="app-eyebrow" style={{ color: theme.textMuted }}>
+          <span
+            className="app-eyebrow"
+            style={{ color: activeTheme.textMuted }}
+          >
             Weather
           </span>
-          <h1 className="app-title" style={{ color: tc }}>
-            Atmos
-          </h1>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+            <h1 className="app-title" style={{ color: tc }}>
+              Atmos
+            </h1>
+            {/* Dark / Light mode toggle */}
+            <motion.button
+              onClick={() => setLightMode((v) => !v)}
+              whileHover={{ scale: 1.12 }}
+              whileTap={{ scale: 0.9 }}
+              className="mode-toggle-btn"
+              style={{
+                background: activeTheme.glassBg,
+                border: `1px solid ${activeTheme.glassBorder}`,
+                color: tc,
+              }}
+              title={lightMode ? "Switch to dark mode" : "Switch to light mode"}
+            >
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={lightMode ? "sun" : "moon"}
+                  initial={{ rotate: -30, opacity: 0 }}
+                  animate={{ rotate: 0, opacity: 1 }}
+                  exit={{ rotate: 30, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  style={{ fontSize: "16px", lineHeight: 1 }}
+                >
+                  {lightMode ? "☀️" : "🌙"}
+                </motion.span>
+              </AnimatePresence>
+            </motion.button>
+          </div>
         </motion.header>
 
         {/* Search */}
@@ -71,7 +147,7 @@ export default function App() {
           onSearch={searchCity}
           onLocate={searchByLocation}
           loading={loading}
-          theme={theme}
+          theme={activeTheme}
         />
 
         {/* Dynamic content area */}
@@ -117,13 +193,12 @@ export default function App() {
                     background: "none",
                     border: "none",
                     cursor: "pointer",
-                    color: theme.textMuted,
+                    color: activeTheme.textMuted,
                     fontSize: "13px",
                     fontFamily: "Inter, sans-serif",
                     fontWeight: 600,
                     letterSpacing: "0.3px",
                     padding: "4px 0",
-                    transition: "color 0.3s",
                   }}
                 >
                   <span style={{ fontSize: "16px", lineHeight: 1 }}>←</span>
@@ -143,7 +218,7 @@ export default function App() {
                   gap: "20px",
                 }}
               >
-                {/* Back / clear button */}
+                {/* Back button */}
                 <motion.div
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -161,13 +236,12 @@ export default function App() {
                       background: "none",
                       border: "none",
                       cursor: "pointer",
-                      color: theme.textMuted,
+                      color: activeTheme.textMuted,
                       fontSize: "13px",
                       fontFamily: "Inter, sans-serif",
                       fontWeight: 600,
                       letterSpacing: "0.3px",
                       padding: "4px 0",
-                      transition: "color 0.3s",
                     }}
                   >
                     <span style={{ fontSize: "16px", lineHeight: 1 }}>←</span>
@@ -175,16 +249,25 @@ export default function App() {
                   </motion.button>
                 </motion.div>
 
-                <WeatherCard weather={weather} theme={theme} />
+                <WeatherCard
+                  weather={weather}
+                  theme={activeTheme}
+                  unit={unit}
+                  onUnitToggle={() => setUnit((u) => (u === "C" ? "F" : "C"))}
+                />
                 {forecast && (
-                  <ForecastStrip forecast={forecast} theme={theme} />
+                  <ForecastStrip
+                    forecast={forecast}
+                    theme={activeTheme}
+                    unit={unit}
+                  />
                 )}
               </motion.div>
             )}
 
             {!loading && !error && !weather && (
               <motion.div key="welcome" style={{ width: "100%" }}>
-                <WelcomeScreen onSearch={searchCity} theme={theme} />
+                <WelcomeScreen onSearch={searchCity} theme={activeTheme} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -196,7 +279,7 @@ export default function App() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1 }}
-          style={{ color: theme.textMuted }}
+          style={{ color: activeTheme.textMuted }}
         >
           Powered by OpenWeatherMap
         </motion.footer>

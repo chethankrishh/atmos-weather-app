@@ -590,3 +590,136 @@ body {
   background: rgba(255, 255, 255, 0.2);
   border-radius: 2px;
 }
+
+/* ════════════════════════════════════════════════════
+   UNIT TOGGLE BUTTON
+   ════════════════════════════════════════════════════ */
+.unit-toggle-btn {
+  flex-shrink: 0;
+  padding: 6px 13px;
+  border-radius: 10px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.4s,
+    border-color 0.4s,
+    color 0.4s;
+  line-height: 1;
+}
+
+/* ════════════════════════════════════════════════════
+   DARK / LIGHT MODE TOGGLE
+   ════════════════════════════════════════════════════ */
+.mode-toggle-btn {
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-family: var(--font);
+  cursor: pointer;
+  transition:
+    background 0.4s,
+    border-color 0.4s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ════════════════════════════════════════════════════
+   FORECAST — DESKTOP STRIP (hide on mobile)
+   ════════════════════════════════════════════════════ */
+.forecast-wrap-desktop {
+  display: block;
+}
+
+.forecast-sheet-container {
+  display: none;
+}
+
+/* ════════════════════════════════════════════════════
+   MOBILE BOTTOM SHEET  (≤ 540px)
+   ════════════════════════════════════════════════════ */
+@media (max-width: 540px) {
+  .forecast-wrap-desktop {
+    display: none;
+  }
+
+  .forecast-sheet-container {
+    display: block;
+    width: 100%;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+  }
+
+  .forecast-sheet-tab {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px 14px;
+    border: none;
+    border-radius: 20px 20px 0 0;
+    cursor: pointer;
+    font-family: var(--font);
+    transition:
+      background 0.4s,
+      border-color 0.4s;
+  }
+
+  .forecast-sheet-tab-pill {
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    display: block;
+    opacity: 0.5;
+  }
+
+  .forecast-sheet-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 20px 20px 0 0;
+    padding: 12px 20px 32px;
+    z-index: 11;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .forecast-sheet-handle {
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    margin: 0 auto 16px;
+    opacity: 0.5;
+  }
+
+  .forecast-sheet-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .forecast-sheet-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+  }
+
+  .forecast-sheet-day {
+    font-size: 13px;
+    font-weight: 700;
+    min-width: 36px;
+  }
+
+  /* push page-content up so it doesn't sit behind the sheet tab */
+  .page-content {
+    padding-bottom: 80px;
+  }
+}

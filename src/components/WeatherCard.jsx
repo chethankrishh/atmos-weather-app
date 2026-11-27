@@ -1,11 +1,66 @@
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { getTheme, formatTime } from "../utils/weatherConfig";
 
-export default function WeatherCard({ weather, theme }) {
-  const { emoji } = getTheme(weather.weather[0].main);
+// Animated icon: subtle continuous motion per condition
+function WeatherIcon({ condition, emoji }) {
+  const animations = {
+    Clear: {
+      animate: { rotate: [0, 15, -15, 0], scale: [1, 1.08, 1] },
+      transition: { duration: 4, repeat: Infinity, ease: "easeInOut" },
+    },
+    Rain: {
+      animate: { y: [0, -6, 0] },
+      transition: { duration: 1.4, repeat: Infinity, ease: "easeInOut" },
+    },
+    Drizzle: {
+      animate: { y: [0, -4, 0] },
+      transition: { duration: 1.8, repeat: Infinity, ease: "easeInOut" },
+    },
+    Snow: {
+      animate: { rotate: [0, 20, -20, 0], y: [0, -4, 0] },
+      transition: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+    },
+    Thunderstorm: {
+      animate: { scale: [1, 1.12, 0.95, 1.08, 1], rotate: [0, -8, 8, 0] },
+      transition: { duration: 1.2, repeat: Infinity, ease: "easeInOut" },
+    },
+    Clouds: {
+      animate: { x: [0, 6, -6, 0] },
+      transition: { duration: 5, repeat: Infinity, ease: "easeInOut" },
+    },
+    Mist: {
+      animate: { opacity: [0.7, 1, 0.7], x: [0, 4, 0] },
+      transition: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+    },
+    Haze: {
+      animate: { opacity: [0.7, 1, 0.7], x: [0, 4, 0] },
+      transition: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+    },
+  };
+
+  const anim = animations[condition] ?? animations.Clear;
+
+  return (
+    <motion.span
+      className="card-emoji"
+      animate={anim.animate}
+      transition={anim.transition}
+    >
+      {emoji}
+    </motion.span>
+  );
+}
+
+export default function WeatherCard({ weather, theme, unit, onUnitToggle }) {
+  const condition = weather.weather[0].main;
+  const { emoji } = getTheme(condition);
   const description = weather.weather[0].description;
   const tc = theme.textColor;
   const muted = theme.textMuted;
+
+  const toF = (c) => Math.round((c * 9) / 5 + 32);
+  const fmt = (c) => (unit === "F" ? toF(c) : Math.round(c));
+  const unitLabel = unit === "F" ? "°F" : "°C";
 
   return (
     <motion.div
@@ -21,44 +76,83 @@ export default function WeatherCard({ weather, theme }) {
         color: tc,
       }}
     >
-      {/* City + Country */}
+      {/* City + Country + unit toggle */}
       <motion.div
         initial={{ opacity: 0, x: -16 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.1, duration: 0.4 }}
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+        }}
       >
-        <h2 className="card-city" style={{ color: tc }}>
-          {weather.name}
-          <span className="card-country" style={{ color: muted }}>
-            {weather.sys.country}
-          </span>
-        </h2>
-        <p className="card-description" style={{ color: muted }}>
-          {description}
-        </p>
+        <div>
+          <h2 className="card-city" style={{ color: tc }}>
+            {weather.name}
+            <span className="card-country" style={{ color: muted }}>
+              {" "}
+              {weather.sys.country}
+            </span>
+          </h2>
+          <p className="card-description" style={{ color: muted }}>
+            {description}
+          </p>
+        </div>
+
+        {/* Unit toggle */}
+        <motion.button
+          onClick={onUnitToggle}
+          whileHover={{ scale: 1.08 }}
+          whileTap={{ scale: 0.93 }}
+          className="unit-toggle-btn"
+          style={{
+            background: theme.statBg,
+            border: `1px solid ${theme.glassBorder}`,
+            color: tc,
+          }}
+          title="Toggle °C / °F"
+        >
+          <AnimatePresence mode="wait">
+            <motion.span
+              key={unit}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.18 }}
+            >
+              °{unit === "C" ? "F" : "C"}
+            </motion.span>
+          </AnimatePresence>
+        </motion.button>
       </motion.div>
 
-      {/* Main temp + emoji */}
+      {/* Main temp + animated icon */}
       <motion.div
         className="card-temp-row"
         initial={{ opacity: 0, scale: 0.85 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 0.18, duration: 0.5, ease: [0.34, 1.56, 0.64, 1] }}
       >
-        <motion.span
-          className="card-emoji"
-          animate={{ rotate: [0, -10, 10, -5, 5, 0] }}
-          transition={{ delay: 0.6, duration: 1, ease: "easeInOut" }}
-        >
-          {emoji}
-        </motion.span>
+        <WeatherIcon condition={condition} emoji={emoji} />
         <div>
           <div className="card-temp" style={{ color: tc }}>
-            {Math.round(weather.main.temp)}°
-            <span className="card-temp-unit">C</span>
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={unit + fmt(weather.main.temp)}
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 10 }}
+                transition={{ duration: 0.2 }}
+              >
+                {fmt(weather.main.temp)}
+              </motion.span>
+            </AnimatePresence>
+            <span className="card-temp-unit">{unitLabel}</span>
           </div>
           <div className="card-feels" style={{ color: muted }}>
-            Feels like {Math.round(weather.main.feels_like)}°C
+            Feels like {fmt(weather.main.feels_like)}
+            {unitLabel}
           </div>
         </div>
       </motion.div>
