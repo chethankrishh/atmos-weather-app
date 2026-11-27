@@ -1,5 +1,6 @@
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { getTheme, formatTime } from "../utils/weatherConfig";
+import { getTheme, formatTime, getLocalTime } from "../utils/weatherConfig";
 
 // Animated icon: subtle continuous motion per condition
 function WeatherIcon({ condition, emoji }) {
@@ -51,9 +52,46 @@ function WeatherIcon({ condition, emoji }) {
   );
 }
 
-export default function WeatherCard({ weather, theme, unit, onUnitToggle }) {
+// Live ticking clock for the city's local timezone
+function LocalClock({ timezoneOffsetSec, muted, tc }) {
+  const [timeData, setTimeData] = useState(() =>
+    getLocalTime(timezoneOffsetSec),
+  );
+
+  useEffect(() => {
+    setTimeData(getLocalTime(timezoneOffsetSec));
+    const id = setInterval(() => {
+      setTimeData(getLocalTime(timezoneOffsetSec));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [timezoneOffsetSec]);
+
+  return (
+    <motion.div
+      className="local-time-row"
+      initial={{ opacity: 0, y: -6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.08, duration: 0.35 }}
+    >
+      <span className="local-time-clock" style={{ color: tc }}>
+        🕐 {timeData.time}
+      </span>
+      <span className="local-time-offset" style={{ color: muted }}>
+        {timeData.offset}
+      </span>
+    </motion.div>
+  );
+}
+
+export default function WeatherCard({
+  weather,
+  theme,
+  unit,
+  isNight,
+  onUnitToggle,
+}) {
   const condition = weather.weather[0].main;
-  const { emoji } = getTheme(condition);
+  const { emoji } = getTheme(condition, isNight);
   const description = weather.weather[0].description;
   const tc = theme.textColor;
   const muted = theme.textMuted;
@@ -100,32 +138,59 @@ export default function WeatherCard({ weather, theme, unit, onUnitToggle }) {
           </p>
         </div>
 
-        {/* Unit toggle */}
-        <motion.button
-          onClick={onUnitToggle}
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.93 }}
-          className="unit-toggle-btn"
+        <div
           style={{
-            background: theme.statBg,
-            border: `1px solid ${theme.glassBorder}`,
-            color: tc,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-end",
+            gap: "6px",
           }}
-          title="Toggle °C / °F"
         >
-          <AnimatePresence mode="wait">
-            <motion.span
-              key={unit}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              transition={{ duration: 0.18 }}
-            >
-              °{unit === "C" ? "F" : "C"}
-            </motion.span>
-          </AnimatePresence>
-        </motion.button>
+          {/* Night / Day badge */}
+          <motion.span
+            className="day-night-badge"
+            style={{
+              background: theme.statBg,
+              border: `1px solid ${theme.glassBorder}`,
+              color: muted,
+            }}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2 }}
+          >
+            {isNight ? "🌙 Night" : "☀️ Day"}
+          </motion.span>
+
+          {/* Unit toggle */}
+          <motion.button
+            onClick={onUnitToggle}
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.93 }}
+            className="unit-toggle-btn"
+            style={{
+              background: theme.statBg,
+              border: `1px solid ${theme.glassBorder}`,
+              color: tc,
+            }}
+            title="Toggle °C / °F"
+          >
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={unit}
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                transition={{ duration: 0.18 }}
+              >
+                °{unit === "C" ? "F" : "C"}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
+        </div>
       </motion.div>
+
+      {/* Live local time */}
+      <LocalClock timezoneOffsetSec={weather.timezone} muted={muted} tc={tc} />
 
       {/* Main temp + animated icon */}
       <motion.div

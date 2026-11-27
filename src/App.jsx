@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWeather } from "./hooks/useWeather";
-import { getTheme } from "./utils/weatherConfig";
+import { getTheme, getIsNight } from "./utils/weatherConfig";
 import ParticleBackground from "./components/ParticleBackground";
 import SearchBar from "./components/SearchBar";
 import WeatherCard from "./components/WeatherCard";
@@ -21,9 +21,6 @@ const DEFAULT_THEME = {
   statBg: "rgba(255,255,255,0.08)",
 };
 
-// Light mode overlay — blends over the weather gradient
-const LIGHT_OVERLAY = "rgba(255,255,255,0.18)";
-
 export default function App() {
   const {
     weather,
@@ -37,30 +34,20 @@ export default function App() {
 
   const [theme, setTheme] = useState(DEFAULT_THEME);
   const [condition, setCondition] = useState("Clear");
+  const [isNight, setIsNight] = useState(false);
   const [unit, setUnit] = useState("C"); // "C" | "F"
-  const [lightMode, setLightMode] = useState(false);
 
   useEffect(() => {
     if (weather) {
       const c = weather.weather[0].main;
-      setTheme(getTheme(c));
+      const night = getIsNight(weather.sys.sunrise, weather.sys.sunset);
       setCondition(c);
+      setIsNight(night);
+      setTheme(getTheme(c, night));
     }
   }, [weather]);
 
-  // Adjust theme colours when light mode toggles
-  const activeTheme = lightMode
-    ? {
-        ...theme,
-        textColor: "#1a1a2e",
-        textMuted: "rgba(20,20,50,0.55)",
-        glassBg: "rgba(255,255,255,0.45)",
-        glassBorder: "rgba(255,255,255,0.6)",
-        statBg: "rgba(255,255,255,0.35)",
-      }
-    : theme;
-
-  const tc = activeTheme.textColor;
+  const tc = theme.textColor;
 
   return (
     <div className="page">
@@ -71,29 +58,25 @@ export default function App() {
         transition={{ duration: 1.4, ease: "easeInOut" }}
       />
 
-      {/* Light mode frosted overlay */}
+      {/* Star overlay for night */}
       <AnimatePresence>
-        {lightMode && (
+        {isNight && (
           <motion.div
-            key="light-overlay"
+            key="stars"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            style={{
-              position: "fixed",
-              inset: 0,
-              background: LIGHT_OVERLAY,
-              backdropFilter: "blur(4px)",
-              WebkitBackdropFilter: "blur(4px)",
-              zIndex: 0,
-              pointerEvents: "none",
-            }}
+            transition={{ duration: 1.2 }}
+            className="stars-overlay"
           />
         )}
       </AnimatePresence>
 
-      <ParticleBackground color={theme.particleColor} condition={condition} />
+      <ParticleBackground
+        color={theme.particleColor}
+        condition={condition}
+        isNight={isNight}
+      />
 
       <div className="page-content">
         {/* Header */}
@@ -103,43 +86,12 @@ export default function App() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
         >
-          <span
-            className="app-eyebrow"
-            style={{ color: activeTheme.textMuted }}
-          >
+          <span className="app-eyebrow" style={{ color: theme.textMuted }}>
             Weather
           </span>
-          <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <h1 className="app-title" style={{ color: tc }}>
-              Atmos
-            </h1>
-            {/* Dark / Light mode toggle */}
-            <motion.button
-              onClick={() => setLightMode((v) => !v)}
-              whileHover={{ scale: 1.12 }}
-              whileTap={{ scale: 0.9 }}
-              className="mode-toggle-btn"
-              style={{
-                background: activeTheme.glassBg,
-                border: `1px solid ${activeTheme.glassBorder}`,
-                color: tc,
-              }}
-              title={lightMode ? "Switch to dark mode" : "Switch to light mode"}
-            >
-              <AnimatePresence mode="wait">
-                <motion.span
-                  key={lightMode ? "sun" : "moon"}
-                  initial={{ rotate: -30, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 30, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  style={{ fontSize: "16px", lineHeight: 1 }}
-                >
-                  {lightMode ? "☀️" : "🌙"}
-                </motion.span>
-              </AnimatePresence>
-            </motion.button>
-          </div>
+          <h1 className="app-title" style={{ color: tc }}>
+            Atmos
+          </h1>
         </motion.header>
 
         {/* Search */}
@@ -147,7 +99,7 @@ export default function App() {
           onSearch={searchCity}
           onLocate={searchByLocation}
           loading={loading}
-          theme={activeTheme}
+          theme={theme}
         />
 
         {/* Dynamic content area */}
@@ -193,7 +145,7 @@ export default function App() {
                     background: "none",
                     border: "none",
                     cursor: "pointer",
-                    color: activeTheme.textMuted,
+                    color: theme.textMuted,
                     fontSize: "13px",
                     fontFamily: "Inter, sans-serif",
                     fontWeight: 600,
@@ -236,7 +188,7 @@ export default function App() {
                       background: "none",
                       border: "none",
                       cursor: "pointer",
-                      color: activeTheme.textMuted,
+                      color: theme.textMuted,
                       fontSize: "13px",
                       fontFamily: "Inter, sans-serif",
                       fontWeight: 600,
@@ -251,14 +203,15 @@ export default function App() {
 
                 <WeatherCard
                   weather={weather}
-                  theme={activeTheme}
+                  theme={theme}
                   unit={unit}
+                  isNight={isNight}
                   onUnitToggle={() => setUnit((u) => (u === "C" ? "F" : "C"))}
                 />
                 {forecast && (
                   <ForecastStrip
                     forecast={forecast}
-                    theme={activeTheme}
+                    theme={theme}
                     unit={unit}
                   />
                 )}
@@ -267,7 +220,7 @@ export default function App() {
 
             {!loading && !error && !weather && (
               <motion.div key="welcome" style={{ width: "100%" }}>
-                <WelcomeScreen onSearch={searchCity} theme={activeTheme} />
+                <WelcomeScreen onSearch={searchCity} theme={theme} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -279,7 +232,7 @@ export default function App() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1 }}
-          style={{ color: activeTheme.textMuted }}
+          style={{ color: theme.textMuted }}
         >
           Powered by OpenWeatherMap
         </motion.footer>

@@ -1,9 +1,30 @@
 import { useEffect, useRef } from "react";
 
-// Returns a draw function and particle factory for each weather condition
-function getWeatherEffect(condition, canvas) {
+function getWeatherEffect(condition, canvas, isNight) {
   const W = canvas.width;
   const H = canvas.height;
+
+  // Night: layer a starfield behind the weather effect
+  const stars = isNight
+    ? Array.from({ length: 120 }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: Math.random() * 1.2 + 0.2,
+        alpha: Math.random() * 0.6 + 0.1,
+        twinkleSpeed: Math.random() * 0.02 + 0.005,
+        phase: Math.random() * Math.PI * 2,
+      }))
+    : [];
+
+  const drawStars = (ctx, t) => {
+    stars.forEach((s) => {
+      const a = s.alpha * (0.5 + 0.5 * Math.sin(t * s.twinkleSpeed + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(220,230,255,${a})`;
+      ctx.fill();
+    });
+  };
 
   if (condition === "Rain" || condition === "Drizzle") {
     const count = condition === "Rain" ? 120 : 60;
@@ -15,8 +36,11 @@ function getWeatherEffect(condition, canvas) {
       alpha: Math.random() * 0.3 + 0.1,
     }));
 
+    let t = 0;
     return (ctx, color) => {
+      t++;
       ctx.clearRect(0, 0, W, H);
+      drawStars(ctx, t);
       particles.forEach((p) => {
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
@@ -28,7 +52,6 @@ function getWeatherEffect(condition, canvas) {
             .padStart(2, "0");
         ctx.lineWidth = 1;
         ctx.stroke();
-
         p.y += p.speed;
         p.x -= p.speed * 0.2;
         if (p.y > H + p.len) {
@@ -51,8 +74,11 @@ function getWeatherEffect(condition, canvas) {
       wobble: Math.random() * Math.PI * 2,
     }));
 
+    let t = 0;
     return (ctx, color) => {
+      t++;
       ctx.clearRect(0, 0, W, H);
+      drawStars(ctx, t);
       particles.forEach((p) => {
         p.wobble += 0.025;
         ctx.beginPath();
@@ -63,7 +89,6 @@ function getWeatherEffect(condition, canvas) {
             .toString(16)
             .padStart(2, "0");
         ctx.fill();
-
         p.y += p.speed;
         p.x += p.drift + Math.sin(p.wobble) * 0.4;
         if (p.y > H + p.r) {
@@ -87,11 +112,13 @@ function getWeatherEffect(condition, canvas) {
 
     let lightningTimer = 0;
     let lightningAlpha = 0;
+    let t = 0;
 
     return (ctx, color) => {
+      t++;
       ctx.clearRect(0, 0, W, H);
+      drawStars(ctx, t);
 
-      // lightning flash overlay
       lightningTimer++;
       if (lightningTimer > 90 + Math.random() * 60) {
         lightningAlpha = 0.18;
@@ -103,7 +130,6 @@ function getWeatherEffect(condition, canvas) {
         lightningAlpha -= 0.02;
       }
 
-      // heavy rain streaks
       particles.forEach((p) => {
         ctx.beginPath();
         ctx.moveTo(p.x, p.y);
@@ -115,7 +141,6 @@ function getWeatherEffect(condition, canvas) {
             .padStart(2, "0");
         ctx.lineWidth = 1.2;
         ctx.stroke();
-
         p.y += p.speed;
         p.x -= p.speed * 0.2;
         if (p.y > H + p.len) {
@@ -137,8 +162,11 @@ function getWeatherEffect(condition, canvas) {
       alpha: Math.random() * 0.06 + 0.02,
     }));
 
+    let t = 0;
     return (ctx, color) => {
+      t++;
       ctx.clearRect(0, 0, W, H);
+      drawStars(ctx, t);
       particles.forEach((p) => {
         const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
         grad.addColorStop(
@@ -153,7 +181,6 @@ function getWeatherEffect(condition, canvas) {
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fillStyle = grad;
         ctx.fill();
-
         p.x += p.dx;
         p.y += p.dy;
         if (p.x < -p.r) p.x = W + p.r;
@@ -164,8 +191,8 @@ function getWeatherEffect(condition, canvas) {
     };
   }
 
-  // Default: gentle floating dots (Clear / Clouds / fallback)
-  const particles = Array.from({ length: 35 }, () => ({
+  // Default: gentle floating dots (Clear / Clouds / night starfield-only)
+  const particles = Array.from({ length: isNight ? 20 : 35 }, () => ({
     x: Math.random() * W,
     y: Math.random() * H,
     r: Math.random() * 2.5 + 0.5,
@@ -174,8 +201,11 @@ function getWeatherEffect(condition, canvas) {
     alpha: Math.random() * 0.22 + 0.05,
   }));
 
+  let t = 0;
   return (ctx, color) => {
+    t++;
     ctx.clearRect(0, 0, W, H);
+    drawStars(ctx, t);
     particles.forEach((p) => {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -191,9 +221,8 @@ function getWeatherEffect(condition, canvas) {
         p.y = canvas.height + 10;
         p.x = Math.random() * canvas.width;
       }
-      if (p.x < -10 || p.x > canvas.width + 10) {
+      if (p.x < -10 || p.x > canvas.width + 10)
         p.x = Math.random() * canvas.width;
-      }
     });
   };
 }
@@ -201,6 +230,7 @@ function getWeatherEffect(condition, canvas) {
 export default function ParticleBackground({
   color = "#ffffff",
   condition = "Clear",
+  isNight = false,
 }) {
   const canvasRef = useRef(null);
 
@@ -216,7 +246,7 @@ export default function ParticleBackground({
     resize();
     window.addEventListener("resize", resize);
 
-    const drawFn = getWeatherEffect(condition, canvas);
+    const drawFn = getWeatherEffect(condition, canvas, isNight);
 
     const loop = () => {
       drawFn(ctx, color);
@@ -228,7 +258,7 @@ export default function ParticleBackground({
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", resize);
     };
-  }, [color, condition]);
+  }, [color, condition, isNight]);
 
   return (
     <canvas
