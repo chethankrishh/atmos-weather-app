@@ -36,6 +36,7 @@ export default function App() {
   const [condition, setCondition] = useState("Clear");
   const [isNight, setIsNight] = useState(false);
   const [unit, setUnit] = useState("C"); // "C" | "F"
+  const [searchKey, setSearchKey] = useState(0);
 
   useEffect(() => {
     if (weather) {
@@ -96,6 +97,7 @@ export default function App() {
 
         {/* Search */}
         <SearchBar
+          key={searchKey}
           onSearch={searchCity}
           onLocate={searchByLocation}
           loading={loading}
@@ -135,7 +137,10 @@ export default function App() {
               >
                 <ErrorMessage message={error} />
                 <motion.button
-                  onClick={clearWeather}
+                  onClick={() => {
+                    clearWeather();
+                    setSearchKey((k) => k + 1);
+                  }}
                   whileHover={{ x: -3 }}
                   whileTap={{ scale: 0.95 }}
                   style={{
@@ -178,7 +183,10 @@ export default function App() {
                   style={{ width: "100%", maxWidth: "var(--max-w)" }}
                 >
                   <motion.button
-                    onClick={clearWeather}
+                    onClick={() => {
+                      clearWeather();
+                      setSearchKey((k) => k + 1);
+                    }}
                     whileHover={{ x: -3 }}
                     whileTap={{ scale: 0.95 }}
                     style={{
