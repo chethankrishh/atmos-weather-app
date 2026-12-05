@@ -48,6 +48,16 @@ export default function App() {
     }
   }, [weather]);
 
+  // Auto-dismiss error after 4 seconds
+  useEffect(() => {
+    if (!error) return;
+    const id = setTimeout(() => {
+      clearWeather();
+      setSearchKey((k) => k + 1);
+    }, 5000);
+    return () => clearTimeout(id);
+  }, [error]);
+
   const tc = theme.textColor;
 
   return (

@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 
-export default function ErrorMessage({ message }) {
+export default function ErrorMessage({ message, dismissAfter = 5000 }) {
   return (
     <motion.div
       className="error-card"
@@ -14,6 +14,7 @@ export default function ErrorMessage({ message }) {
         WebkitBackdropFilter: "blur(12px)",
         border: "1px solid rgba(255, 100, 100, 0.3)",
         color: "#fff",
+        overflow: "hidden",
       }}
     >
       <motion.span
@@ -23,7 +24,7 @@ export default function ErrorMessage({ message }) {
       >
         🌩️
       </motion.span>
-      <div>
+      <div style={{ flex: 1 }}>
         <p style={{ fontWeight: 600, fontSize: "15px" }}>
           Oops, something went wrong
         </p>
@@ -38,6 +39,22 @@ export default function ErrorMessage({ message }) {
           {message}
         </p>
       </div>
+
+      {/* Countdown bar */}
+      <motion.div
+        style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          height: "3px",
+          background: "rgba(255, 120, 120, 0.7)",
+          width: "100%",
+          transformOrigin: "left",
+        }}
+        initial={{ scaleX: 1 }}
+        animate={{ scaleX: 0 }}
+        transition={{ duration: dismissAfter / 1000, ease: "linear" }}
+      />
     </motion.div>
   );
 }
