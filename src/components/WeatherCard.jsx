@@ -89,6 +89,8 @@ export default function WeatherCard({
   unit,
   isNight,
   onUnitToggle,
+  pinned = false,
+  onTogglePin,
 }) {
   const condition = weather.weather[0].main;
   const { emoji } = getTheme(condition, isNight);
@@ -161,31 +163,59 @@ export default function WeatherCard({
             {isNight ? "🌙 Night" : "☀️ Day"}
           </motion.span>
 
-          {/* Unit toggle */}
-          <motion.button
-            onClick={onUnitToggle}
-            whileHover={{ scale: 1.08 }}
-            whileTap={{ scale: 0.93 }}
-            className="unit-toggle-btn"
-            style={{
-              background: theme.statBg,
-              border: `1px solid ${theme.glassBorder}`,
-              color: tc,
-            }}
-            title="Toggle °C / °F"
-          >
-            <AnimatePresence mode="wait">
-              <motion.span
-                key={unit}
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 6 }}
-                transition={{ duration: 0.18 }}
+          {/* Pin + Unit toggle row */}
+          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+            {onTogglePin && (
+              <motion.button
+                type="button"
+                onClick={onTogglePin}
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.93 }}
+                className="pin-toggle-btn"
+                style={{
+                  background: pinned ? theme.accent : theme.statBg,
+                  border: `1px solid ${pinned ? theme.accent : theme.glassBorder}`,
+                  color: pinned
+                    ? theme.textColor === "#ffffff"
+                      ? "#fff"
+                      : "#1a1200"
+                    : tc,
+                }}
+                title={pinned ? "Unpin city" : "Pin city"}
+                aria-label={pinned ? "Unpin city" : "Pin city"}
+                aria-pressed={pinned}
               >
-                °{unit === "C" ? "F" : "C"}
-              </motion.span>
-            </AnimatePresence>
-          </motion.button>
+                {pinned ? "★" : "☆"}
+              </motion.button>
+            )}
+
+            {/* Unit toggle */}
+            <motion.button
+              onClick={onUnitToggle}
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.93 }}
+              className="unit-toggle-btn"
+              style={{
+                background: theme.statBg,
+                border: `1px solid ${theme.glassBorder}`,
+                color: tc,
+              }}
+              title="Toggle °C / °F"
+              aria-label="Toggle temperature unit"
+            >
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={unit}
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 6 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  °{unit === "C" ? "F" : "C"}
+                </motion.span>
+              </AnimatePresence>
+            </motion.button>
+          </div>
         </div>
       </motion.div>
 

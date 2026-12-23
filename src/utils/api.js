@@ -38,3 +38,35 @@ export async function fetchForecastByCoords(lat, lon) {
   if (!res.ok) throw new Error('Forecast unavailable')
   return res.json()
 }
+
+export async function searchCitySuggestions(query, limit = 5, signal) {
+  const trimmed = query.trim()
+  if (trimmed.length < 2) return []
+
+  const res = await fetch(
+    `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(trimmed)}&limit=${limit}&appid=${API_KEY}`,
+    { signal }
+  )
+  if (!res.ok) return []
+
+  const data = await res.json()
+  const seen = new Set()
+
+  return data.reduce((acc, item) => {
+    const key = `${item.name}|${item.state || ''}|${item.country}`
+    if (seen.has(key)) return acc
+    seen.add(key)
+
+    const parts = [item.name, item.state, item.country].filter(Boolean)
+    acc.push({
+      key,
+      name: item.name,
+      state: item.state || '',
+      country: item.country,
+      lat: item.lat,
+      lon: item.lon,
+      label: parts.join(', '),
+    })
+    return acc
+  }, [])
+}

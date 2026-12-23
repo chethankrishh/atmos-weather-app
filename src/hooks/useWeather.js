@@ -63,6 +63,25 @@ export function useWeather() {
     );
   }, []);
 
+  const searchByCoords = useCallback(async (lat, lon) => {
+    setLoading(true);
+    setError(null);
+    setWeather(null);
+    setForecast(null);
+    try {
+      const [w, f] = await Promise.all([
+        fetchWeatherByCoords(lat, lon),
+        fetchForecastByCoords(lat, lon),
+      ]);
+      setWeather(w);
+      setForecast(f);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
   const clearWeather = useCallback(() => {
     setWeather(null);
     setForecast(null);
@@ -75,6 +94,7 @@ export function useWeather() {
     loading,
     error,
     searchCity,
+    searchByCoords,
     searchByLocation,
     clearWeather,
   };

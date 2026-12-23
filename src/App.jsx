@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWeather } from "./hooks/useWeather";
+import { useSavedCities, toCityEntry } from "./hooks/useSavedCities";
 import { getTheme, getIsNight } from "./utils/weatherConfig";
 import ParticleBackground from "./components/ParticleBackground";
 import SearchBar from "./components/SearchBar";
@@ -28,9 +29,19 @@ export default function App() {
     loading,
     error,
     searchCity,
+    searchByCoords,
     searchByLocation,
     clearWeather,
   } = useWeather();
+
+  const {
+    recentCities,
+    pinnedCities,
+    recordRecent,
+    togglePin,
+    isPinned,
+    removeRecent,
+  } = useSavedCities();
 
   const [theme, setTheme] = useState(DEFAULT_THEME);
   const [condition, setCondition] = useState("Clear");
@@ -45,8 +56,30 @@ export default function App() {
       setCondition(c);
       setIsNight(night);
       setTheme(getTheme(c, night));
+      recordRecent(weather);
     }
-  }, [weather]);
+  }, [weather, recordRecent]);
+
+  // Quick-switch pills: pinned cities first, then recent (deduped)
+  const quickCities = useMemo(() => {
+    const seen = new Set();
+    const combined = [];
+    for (const c of pinnedCities) {
+      if (!seen.has(c.key)) {
+        seen.add(c.key);
+        combined.push({ ...c, pinned: true });
+      }
+    }
+    for (const c of recentCities) {
+      if (!seen.has(c.key)) {
+        seen.add(c.key);
+        combined.push({ ...c, pinned: false });
+      }
+    }
+    return combined.slice(0, 6);
+  }, [pinnedCities, recentCities]);
+
+  const activeCityKey = weather ? toCityEntry(weather).key : null;
 
   // Auto-dismiss error after 4 seconds
   useEffect(() => {
@@ -109,10 +142,57 @@ export default function App() {
         <SearchBar
           key={searchKey}
           onSearch={searchCity}
+          onSelectCoords={searchByCoords}
           onLocate={searchByLocation}
+          onEscapeClear={() => {
+            clearWeather();
+            setSearchKey((k) => k + 1);
+          }}
+          hasActiveView={Boolean(weather || error)}
           loading={loading}
           theme={theme}
         />
+
+        {/* Quick-switch bar when viewing weather */}
+        {weather && quickCities.length > 1 && (
+          <motion.div
+            className="quick-switch-bar"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            {quickCities.map((city) => {
+              const isCurrent = city.key === activeCityKey;
+              return (
+                <button
+                  key={city.key}
+                  type="button"
+                  disabled={loading || isCurrent}
+                  onClick={() => {
+                    if (city.lat != null && city.lon != null) {
+                      searchByCoords(city.lat, city.lon);
+                    } else {
+                      searchCity(city.name);
+                    }
+                  }}
+                  className={`quick-switch-pill${isCurrent ? " is-current" : ""}`}
+                  style={{
+                    background: isCurrent ? theme.accent : theme.glassBg,
+                    border: `1px solid ${isCurrent ? theme.accent : theme.glassBorder}`,
+                    color: isCurrent
+                      ? theme.textColor === "#ffffff"
+                        ? "#fff"
+                        : "#1a1200"
+                      : tc,
+                  }}
+                >
+                  {city.pinned ? "★ " : ""}
+                  {city.name}
+                </button>
+              );
+            })}
+          </motion.div>
+        )}
 
         {/* Dynamic content area */}
         <div
@@ -225,6 +305,8 @@ export default function App() {
                   unit={unit}
                   isNight={isNight}
                   onUnitToggle={() => setUnit((u) => (u === "C" ? "F" : "C"))}
+                  pinned={isPinned(weather)}
+                  onTogglePin={() => togglePin(weather)}
                 />
                 {forecast && (
                   <ForecastStrip
@@ -238,7 +320,14 @@ export default function App() {
 
             {!loading && !error && !weather && (
               <motion.div key="welcome" style={{ width: "100%" }}>
-                <WelcomeScreen onSearch={searchCity} theme={theme} />
+                <WelcomeScreen
+                  onSearch={searchCity}
+                  onSelectCoords={searchByCoords}
+                  pinnedCities={pinnedCities}
+                  recentCities={recentCities}
+                  onRemoveRecent={removeRecent}
+                  theme={theme}
+                />
               </motion.div>
             )}
           </AnimatePresence>
