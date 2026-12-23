@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { searchCitySuggestions } from "../utils/api";
+import { getContrastText } from "../utils/weatherConfig";
 
 export default function SearchBar({
   onSearch,
@@ -343,9 +344,10 @@ export default function SearchBar({
         className="search-submit-btn"
         style={{
           background: theme.accent,
-          color: theme.textColor === "#ffffff" ? "#fff" : "#1a1200",
+          color: getContrastText(theme.accent),
+          border: `1px solid ${theme.glassBorder}`,
           cursor: loading || !input.trim() ? "not-allowed" : "pointer",
-          opacity: loading || !input.trim() ? 0.45 : 1,
+          opacity: loading || !input.trim() ? 0.65 : 1,
           boxShadow: `0 4px 20px ${theme.accent}55`,
         }}
       >

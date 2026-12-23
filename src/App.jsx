@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWeather } from "./hooks/useWeather";
 import { useSavedCities, toCityEntry } from "./hooks/useSavedCities";
-import { getTheme, getIsNight } from "./utils/weatherConfig";
+import { getTheme, getContrastText, getIsNight } from "./utils/weatherConfig";
 import ParticleBackground from "./components/ParticleBackground";
 import SearchBar from "./components/SearchBar";
 import WeatherCard from "./components/WeatherCard";
@@ -179,11 +179,7 @@ export default function App() {
                   style={{
                     background: isCurrent ? theme.accent : theme.glassBg,
                     border: `1px solid ${isCurrent ? theme.accent : theme.glassBorder}`,
-                    color: isCurrent
-                      ? theme.textColor === "#ffffff"
-                        ? "#fff"
-                        : "#1a1200"
-                      : tc,
+                    color: isCurrent ? getContrastText(theme.accent) : tc,
                   }}
                 >
                   {city.pinned ? "★ " : ""}

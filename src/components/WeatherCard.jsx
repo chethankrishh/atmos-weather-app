@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { getTheme, formatTime, getLocalTime } from "../utils/weatherConfig";
+import {
+  getTheme,
+  getContrastText,
+  formatTime,
+  getLocalTime,
+} from "../utils/weatherConfig";
 
 // Animated icon: subtle continuous motion per condition
 function WeatherIcon({ condition, emoji }) {
@@ -175,11 +180,7 @@ export default function WeatherCard({
                 style={{
                   background: pinned ? theme.accent : theme.statBg,
                   border: `1px solid ${pinned ? theme.accent : theme.glassBorder}`,
-                  color: pinned
-                    ? theme.textColor === "#ffffff"
-                      ? "#fff"
-                      : "#1a1200"
-                    : tc,
+                  color: pinned ? getContrastText(theme.accent) : tc,
                 }}
                 title={pinned ? "Unpin city" : "Pin city"}
                 aria-label={pinned ? "Unpin city" : "Pin city"}

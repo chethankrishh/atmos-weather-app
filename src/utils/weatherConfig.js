@@ -163,6 +163,29 @@ export function getTheme(condition, isNight = false) {
   return t;
 }
 
+/**
+ * Returns "#0f172a" or "#ffffff" for optimal contrast against a hex background.
+ */
+export function getContrastText(hex) {
+  if (!hex || typeof hex !== "string" || !hex.startsWith("#")) return "#ffffff";
+  const clean = hex.slice(1);
+  const full =
+    clean.length === 3
+      ? clean
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : clean;
+  const r = parseInt(full.slice(0, 2), 16) / 255;
+  const g = parseInt(full.slice(2, 4), 16) / 255;
+  const b = parseInt(full.slice(4, 6), 16) / 255;
+  const toLinear = (c) =>
+    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  const lum =
+    0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+  return lum > 0.32 ? "#0f172a" : "#ffffff";
+}
+
 export function getDayName(dtTxt) {
   return new Date(dtTxt).toLocaleDateString("en-US", { weekday: "short" });
 }
